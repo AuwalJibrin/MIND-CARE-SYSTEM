@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Patient Dashboard - MindCare{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Welcome back, {{ user.first_name|default:user.username }}!</h2>
+        <p class="text-muted">How are you feeling today?</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Actions -->
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-emoji-smile text-primary fs-1 mb-3"></i>
+                <h5 class="card-title">Daily Check-in</h5>
+                <p class="card-text text-muted">Log your mood and track your emotional trends.</p>
+                <a href="{% url 'mood:log' %}" class="btn btn-primary">Log Mood</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-chat-dots text-accent fs-1 mb-3" style="color: var(--accent-color);"></i>
+                <h5 class="card-title">AI Therapy Chat</h5>
+                <p class="card-text text-muted">Talk to our supportive AI therapist anytime.</p>
+                <a href="{% url 'chatbot:chat_home' %}" class="btn btn-outline-primary">Start Chat</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center p-4">
+            <div class="card-body">
+                <i class="bi bi-book text-success fs-1 mb-3"></i>
+                <h5 class="card-title">Self-Help</h5>
+                <p class="card-text text-muted">Explore exercises for stress and CBT.</p>
+                <a href="{% url 'self_help:index' %}" class="btn btn-outline-success">Browse Exercises</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mood Trends -->
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h5 class="card-title mb-4">Emotional Trends (Last 7 Days)</h5>
+            <canvas id="moodChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <!-- Upcoming Sessions -->
+    <div class="col-md-4">
+        <div class="card p-4 h-100">
+            <h5 class="card-title mb-4">Therapy Sessions</h5>
+            {% if sessions %}
+            <ul class="list-group list-group-flush">
+                {% for session in sessions %}
+                <li class="list-group-item px-0">
+                    <strong>{{ session.date }}</strong> at {{ session.time }}
+                    <br><small class="text-muted">with {{
+                        session.therapist.get_full_name|default:session.therapist.username }}</small>
+                    {% if not session.is_paid %}
+                    <span class="badge bg-soft-warning text-warning ms-2">Unpaid</span>
+                    <a href="{% url 'payments:initialize_payment' 'session' session.id %}"
+                        class="btn btn-sm btn-link p-0 ms-1" style="font-size: 0.8rem;">Pay Now</a>
+                    {% else %}
+                    <span class="badge bg-soft-success text-success ms-2">Paid</span>
+                    <a href="{% url 'therapy:video_session' session.id %}" class="btn btn-sm btn-primary ms-2"
+                        style="font-size: 0.8rem;">Join Video Session</a>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">No upcoming sessions. Reach out to your therapist to schedule one.</p>
+            {% endif %}
+            <a href="{% url 'therapy:schedule' %}" class="btn btn-link px-0 mt-3 text-start">Schedule a New
+                Session</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    fetch("{% url 'mood:stats_api' %}")
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('moodChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Mood Score',
+                        data: data.scores,
+                        borderColor: '#6c5ce7',
+                        backgroundColor: 'rgba(108, 92, 231, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#6c5ce7'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            min: 1,
+                            max: 5,
+                            ticks: {
+                                callback: function (value) {
+                                    const labels = ['', 'Very Sad', 'Sad', 'Neutral', 'Happy', 'Very Happy'];
+                                    return labels[value];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+</script>
+{% endblock %}

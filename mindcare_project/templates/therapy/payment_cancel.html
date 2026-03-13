@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Cancelled - MindCare{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto text-center">
+        <div class="card shadow-sm border-0 p-5">
+            <div class="mb-4">
+                <i class="bi bi-x-circle-fill text-warning" style="font-size: 5rem;"></i>
+            </div>
+            <h2 class="fw-bold mb-3">Payment Cancelled</h2>
+            <p class="text-muted mb-4">You have cancelled the payment. The session has been scheduled but marked as
+                unpaid. You can retry the payment later from your session list.</p>
+
+            <div class="d-grid gap-2">
+                <a href="{% url 'therapy:session_list' %}" class="btn btn-primary btn-lg rounded-pill">View My
+                    Sessions</a>
+                <a href="{% url 'therapy:schedule' %}" class="btn btn-outline-secondary rounded-pill">Try Booking
+                    Again</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

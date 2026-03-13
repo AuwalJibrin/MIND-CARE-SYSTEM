@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Session Notes - MindCare{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8 mx-auto">
+        <div class="card p-4 shadow-sm border-0">
+            <h2 class="fw-bold mb-4">Session Notes</h2>
+            <div class="alert alert-info border-0 rounded-4">
+                <strong>Session Detail:</strong> {{ session.patient.username }} on {{ session.date }} at {{ session.time
+                }}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill">Save Notes</button>
+                    <a href="{% url 'dashboard:index' %}" class="btn btn-outline-secondary rounded-pill">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

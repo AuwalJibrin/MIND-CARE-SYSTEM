@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - MindCare{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h2 class="fw-bold">System Overview</h2>
+            <p class="text-muted">Administrator Analytics & Management</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3 border-0 shadow-sm bg-primary text-white h-100">
+                <h6>Total Users</h6>
+                <h3>{{ total_users }}</h3>
+                <small>{{ total_patients }} Patients | {{ total_therapists }} Therapists</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 border-0 shadow-sm bg-success text-white h-100">
+                <h6>Total Revenue</h6>
+                <h3>₦{{ total_revenue }}</h3>
+                <small>From paid sessions</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 border-0 shadow-sm bg-info text-white h-100">
+                <h6>Total Sessions</h6>
+                <h3>{{ total_sessions }}</h3>
+                <small>Scheduled & Completed</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 border-0 shadow-sm bg-danger text-white h-100">
+                <h6>High Risk Alerts</h6>
+                <h3>{{ high_risk_count }}</h3>
+                <small>Action required</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card p-4 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3">Recent User Growth</h5>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Date Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td><span class="badge bg-light text-dark">{{ user.role }}</span></td>
+                            <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-4 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3">Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="/admin/" class="btn btn-outline-secondary">Go to Django Admin</a>
+                    <a href="{% url 'payments:admin_revenue' %}" class="btn btn-outline-primary">Detailed Revenue
+                        Report</a>
+                    <button class="btn btn-outline-danger">System Cleanup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

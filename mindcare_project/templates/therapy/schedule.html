@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Schedule a Session - MindCare{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card shadow-sm border-0 p-4 p-md-5">
+            <h2 class="fw-bold mb-4 text-center">Book a Therapy Session</h2>
+            <p class="text-muted text-center mb-5">Choose a therapist and select your preferred date and time.</p>
+
+            <form method="post" action="{% url 'therapy:schedule' %}">
+                {% csrf_token %}
+                <div class="mb-4">
+                    {{ form|crispy }}
+                </div>
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill">Confirm and Pay</button>
+                </div>
+            </form>
+
+            <div class="mt-4 text-center">
+                <small class="text-muted">
+                    <i class="bi bi-shield-check me-1"></i> Your information is kept strictly confidential.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

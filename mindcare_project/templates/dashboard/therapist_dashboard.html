@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Therapist Dashboard - MindCare{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Therapist Panel</h2>
+        <p class="text-muted">Manage your patients and sessions.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white p-4">
+            <h3>{{ patient_count }}</h3>
+            <p class="mb-0">Assigned Patients</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white p-4">
+            <h3>{{ sessions.count }}</h3>
+            <p class="mb-0">Upcoming Sessions Today</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h5 class="card-title mb-4">Upcoming scheduled Appointments</h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for session in sessions %}
+                        <tr>
+                            <td>{{ session.patient.username }}</td>
+                            <td>{{ session.date }}</td>
+                            <td>{{ session.time }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ session.status }}</span>
+                                {% if session.is_paid %}
+                                <span class="badge bg-success ms-1">Paid</span>
+                                {% else %}
+                                <span class="badge bg-warning ms-1">Unpaid</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'therapy:add_note' session.id %}"
+                                    class="btn btn-sm btn-outline-primary">Notes</a>
+                                {% if session.is_paid %}
+                                <a href="{% url 'therapy:video_session' session.id %}"
+                                    class="btn btn-sm btn-primary">Join</a>
+                                {% else %}
+                                <button class="btn btn-sm btn-outline-secondary" disabled
+                                    title="Waiting for payment">Join</button>
+                                {% endif %}
+                                <a href="{% url 'dashboard:complete_session' session.id %}"
+                                    class="btn btn-sm btn-outline-success">Complete</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">No sessions scheduled.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h5>Quick Tools</h5>
+            <div class="d-grid gap-2">
+                <a href="{% url 'dashboard:patient_risk' %}" class="btn btn-outline-primary">Verify Patient
+                    Risk</a>
+                <a href="{% url 'dashboard:system_report' %}" class="btn btn-outline-secondary">System
+                    Reports</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Login - MindCare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 shadow-sm">
+            <h2 class="text-center mb-4">Login to MindCare</h2>
+            <form method="POST">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <div class="d-grid mt-4">
+                    <button class="btn btn-primary btn-lg" type="submit">Login</button>
+                </div>
+            </form>
+            <div class="mt-4 text-center">
+                <p>Don't have an account? <a href="{% url 'accounts:register' %}">Sign Up</a></p>
+                <p><a href="{% url 'accounts:password_reset' %}">Forgot Password?</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

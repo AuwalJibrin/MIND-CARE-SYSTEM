@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Therapy Chat - MindCare{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chat-container {
+        height: 500px;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        border: 1px solid #dee2e6;
+    }
+
+    .message {
+        margin-bottom: 20px;
+        max-width: 80%;
+    }
+
+    .message-user {
+        margin-left: auto;
+        background: var(--primary-color);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 15px 15px 0 15px;
+    }
+
+    .message-ai {
+        margin-right: auto;
+        background: white;
+        color: var(--text-dark);
+        padding: 10px 15px;
+        border-radius: 15px 15px 15px 0;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .high-risk-alert {
+        background-color: #fff5f5;
+        border-left: 5px solid #ff7675;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-0">
+            <div class="card-header bg-white p-3 d-flex align-items-center">
+                <i class="bi bi-robot fs-3 text-primary me-2"></i>
+                <div>
+                    <h5 class="mb-0">Supportive AI Buddy</h5>
+                    <small class="text-muted">Always here to listen</small>
+                </div>
+            </div>
+
+            <div class="chat-container" id="chatWindow">
+                <div class="message message-ai">
+                    Hello! I'm your AI therapy assistant. How are you feeling today?
+                </div>
+                {% for chat in history %}
+                <div class="message message-user">
+                    {{ chat.user_message }}
+                </div>
+                <div class="message message-ai {% if chat.is_high_risk %}high-risk-alert{% endif %}">
+                    {{ chat.ai_response }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="card-footer bg-white p-3">
+                <div class="input-group">
+                    <input type="text" id="userInput" class="form-control" placeholder="Type your message..."
+                        aria-label="Message content">
+                    <button class="btn btn-primary" type="button" id="sendBtn">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </div>
+                <div class="mt-2 text-center text-muted" style="font-size: 0.8rem;">
+                    “This AI chatbot provides emotional support but is not a replacement for professional therapy.”
+                </div>
+            </div>
+        </div>
+
+        <div id="riskResources" class="alert alert-danger mt-4 d-none">
+            <h5><i class="bi bi-exclamation-triangle-fill"></i> Crisis Resources</h5>
+            <p>It sounds like you might be going through a very difficult time. Please reach out for help:</p>
+            <ul>
+                <li><strong>Crisis Text Line:</strong> Text HOME to 741741</li>
+                <li><strong>National Suicide Prevention Lifeline:</strong> Call or text 988</li>
+                <li><strong>Emergency Services:</strong> Dial 911 (or your local equivalent)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chatWindow = document.getElementById('chatWindow');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const riskResources = document.getElementById('riskResources');
+
+    function scrollToBottom() {
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        // Add user message to UI
+        const userDiv = document.createElement('div');
+        userDiv.className = 'message message-user';
+        userDiv.textContent = message;
+        chatWindow.appendChild(userDiv);
+        userInput.value = '';
+        scrollToBottom();
+
+        try {
+            const response = await fetch("{% url 'chatbot:send_message' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ message: message })
+            });
+            const data = await response.json();
+
+            // Add AI response to UI
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'message message-ai';
+            if (data.is_high_risk) {
+                aiDiv.className += ' high-risk-alert';
+                riskResources.classList.remove('d-none');
+            }
+            aiDiv.textContent = data.ai_response;
+            chatWindow.appendChild(aiDiv);
+            scrollToBottom();
+
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    userInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+    scrollToBottom();
+</script>
+{% endblock %}
